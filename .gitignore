@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Hyperframes build caches
+node_modules/
+.hyperframes/
+
+# Heavy generated media, raw footage, library & exports (no videos in git)
+outputs/media/
+studio/raw_footage/
+studio/export/
+studio/library/
+studio/style_reference/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a

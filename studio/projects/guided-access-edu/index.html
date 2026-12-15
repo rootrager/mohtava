@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@500;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ios-bg: #050507;
+        --ios-card: rgba(28, 28, 30, 0.92);
+        --ios-sep: rgba(255, 255, 255, 0.08);
+        --ios-blue: #0a84ff;
+        --ios-green: #30d158;
+        --ios-orange: #ff5e1a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #b8b8be;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #ffffff;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        /* Soft Apple gallery studio backdrop matching reference */
+        background:
+          radial-gradient(ellipse 85% 60% at 72% 18%, #e4e4e7 0%, rgba(228, 228, 231, 0) 65%),
+          radial-gradient(ellipse 75% 70% at 22% 82%, #7d7d84 0%, rgba(125, 125, 132, 0) 70%),
+          linear-gradient(155deg, #d1d1d6 0%, #abaab0 52%, #8e8e94 100%);
+        overflow: hidden;
+        perspective: 1600px;
+      }
+
+      /* Subtle studio vignette & warm bounce light */
+      .studio-light {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 48%, rgba(255, 118, 56, 0.12) 0%, rgba(255, 118, 56, 0) 54%),
+          radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.22) 100%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Top Editorial Header (Safe Zone) */
+      .top-bar {
+        position: absolute;
+        top: 112px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        z-index: 30;
+      }
+      .brand-pill {
+        padding: 9px 26px;
+        border-radius: 999px;
+        background: rgba(18, 18, 22, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(18px);
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #f4f4f5;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      }
+      .step-title {
+        font-family: "Vazirmatn", sans-serif;
+        direction: rtl;
+        font-size: 44px;
+        font-weight: 800;
+        color: #111114;
+        padding: 12px 36px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(22px);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
+      }
+
+      /* 3D Floating iPhone Stage */
+      .phone-stage {
+        position: absolute;
+        top: 345px;
+        left: 50%;
+        width: 590px;
+        height: 1210px;
+        margin-left: -295px;
+        transform-style: preserve-3d;
+        z-index: 10;
+      }
+      .iphone {
+        position: relative;
+        width: 590px;
+        height: 1210px;
+        border-radius: 88px;
+        /* Natural Titanium brushed bezel */
+        background: linear-gradient(135deg, #8e8d8a 0%, #3a3938 24%, #1e1e20 55%, #6e6c69 85%, #a19f9b 100%);
+        padding: 15px;
+        box-shadow:
+          -34px 55px 110px rgba(0, 0, 0, 0.42),
+          -10px 18px 34px rgba(0, 0, 0, 0.28),
+          0 0 0 1.5px rgba(255, 255, 255, 0.35) inset;
+      }
+      /* Glass specular reflection on screen edge */
+      .glass-sheen {
+        position: absolute;
+        inset: 15px;
+        border-radius: 74px;
+        background: linear-gradient(120deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 75%, rgba(255, 255, 255, 0.06) 100%);
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* Side Power Button */
+      .power-btn {
+        position: absolute;
+        right: -9px;
+        top: 340px;
+        width: 9px;
+        height: 132px;
+        border-radius: 0 6px 6px 0;
+        background: linear-gradient(180deg, #9a9894, #494846);
+        box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.25);
+      }
+      .power-ring {
+        position: absolute;
+        right: -46px;
+        top: 358px;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        border: 5px solid var(--ios-orange);
+        box-shadow: 0 0 32px rgba(255, 94, 26, 0.75);
+        opacity: 0;
+        transform: scale(0.45);
+        pointer-events: none;
+        z-index: 45;
+      }
+      .power-badge {
+        position: absolute;
+        right: -206px;
+        top: 368px;
+        font-family: "Vazirmatn", sans-serif;
+        direction: rtl;
+        background: #111114;
+        color: #ffffff;
+        border: 1.5px solid rgba(255, 94, 26, 0.7);
+        font-size: 28px;
+        font-weight: 800;
+        padding: 14px 24px;
+        border-radius: 18px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: translateX(24px);
+        white-space: nowrap;
+        z-index: 50;
+      }
+
+      /* Inner Screen */
+      .screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 74px;
+        background: #000000;
+        overflow: hidden;
+      }
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 76px;
+        padding: 22px 44px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 22px;
+        font-weight: 600;
+        z-index: 25;
+      }
+      .dynamic-island {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 164px;
+        height: 44px;
+        border-radius: 999px;
+        background: #000000;
+        z-index: 26;
+      }
+
+      /* iOS Pages */
+      .ios-page {
+        position: absolute;
+        inset: 0;
+        padding: 106px 28px 40px;
+        background: #000000;
+      }
+      .ios-h1 {
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        margin-bottom: 24px;
+        padding-left: 8px;
+      }
+      .ios-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        font-size: 25px;
+        font-weight: 600;
+      }
+      .ios-back {
+        color: var(--ios-blue);
+        font-weight: 500;
+      }
+      .ios-group {
+        background: #1c1c1e;
+        border-radius: 22px;
+        overflow: hidden;
+        margin-bottom: 24px;
+      }
+      .ios-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--ios-sep);
+        font-size: 25px;
+        font-weight: 500;
+      }
+      .ios-row:last-child {
+        border-bottom: none;
+      }
+      .row-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+      }
+      .chevron {
+        color: #5c5c60;
+        font-size: 28px;
+      }
+
+      /* iOS Toggle */
+      .toggle {
+        width: 78px;
+        height: 46px;
+        border-radius: 999px;
+        background: #39393d;
+        padding: 4px;
+      }
+      .toggle-knob {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      }
+      .ios-desc {
+        font-size: 20px;
+        line-height: 1.5;
+        color: #8e8e93;
+        padding: 0 12px;
+      }
+
+      /* Photos Screen with Reference Warm Sunset-Blue Gradient */
+      #page-photos {
+        padding: 0;
+        background: #0a0a0c;
+        transform: translateX(100%);
+      }
+      .photo-canvas {
+        position: absolute;
+        inset: 140px 24px 150px;
+        border-radius: 30px;
+        background:
+          radial-gradient(circle at 26% 32%, #ea580c 0%, rgba(234, 88, 12, 0) 58%),
+          radial-gradient(circle at 78% 72%, #fb923c 0%, rgba(251, 146, 60, 0) 50%),
+          radial-gradient(circle at 55% 68%, #dbeafe 0%, rgba(219, 234, 254, 0) 58%),
+          linear-gradient(165deg, #09090b 0%, #c2410c 28%, #f8fafc 68%, #cbd5e1 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .photo-badge {
+        font-family: "Vazirmatn", sans-serif;
+        direction: rtl;
+        font-size: 30px;
+        font-weight: 800;
+        color: #ffffff;
+        background: rgba(12, 12, 16, 0.48);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        padding: 14px 28px;
+        border-radius: 18px;
+        backdrop-filter: blur(12px);
+      }
+      .ga-bar {
+        position: absolute;
+        top: 84px;
+        left: 20px;
+        right: 20px;
+        height: 76px;
+        border-radius: 22px;
+        background: rgba(24, 24, 28, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        opacity: 0;
+        transform: translateY(-20px);
+        z-index: 20;
+      }
+      .ga-title {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .ga-start {
+        background: var(--ios-blue);
+        color: #ffffff;
+        font-size: 23px;
+        font-weight: 700;
+        padding: 10px 24px;
+        border-radius: 999px;
+      }
+
+      /* Lock Confirmation */
+      .lock-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        z-index: 30;
+      }
+      .lock-card {
+        background: rgba(22, 22, 26, 0.94);
+        border: 1.5px solid rgba(48, 209, 88, 0.75);
+        border-radius: 34px;
+        padding: 38px 46px;
+        text-align: center;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        transform: scale(0.84);
+      }
+      .lock-icon {
+        font-size: 64px;
+        margin-bottom: 14px;
+      }
+      .lock-en {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--ios-green);
+        letter-spacing: 0.01em;
+        margin-bottom: 8px;
+      }
+      .lock-fa {
+        font-family: "Vazirmatn", sans-serif;
+        direction: rtl;
+        font-size: 38px;
+        font-weight: 900;
+        color: #ffffff;
+      }
+
+      /* Subtle Modern Touch Indicator */
+      .tap-dot {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        border: 3px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 0 24px rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 35;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+
+      #page-accessibility,
+      #page-ga {
+        transform: translateX(100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div class="studio-light"></div>
+
+      <div class="top-bar">
+        <div id="step-label" class="step-title">۱. برو توی Settings</div>
+      </div>
+
+      <div id="phone-stage" class="phone-stage">
+        <div class="iphone">
+          <div class="glass-sheen"></div>
+          <div id="power-btn" class="power-btn"></div>
+          <div id="power-ring" class="power-ring"></div>
+          <div id="power-badge" class="power-badge">۳ بار پاور!</div>
+
+          <div class="screen">
+            <div class="dynamic-island"></div>
+            <div class="status-bar">
+              <span>9:41</span>
+              <span>5G 100%</span>
+            </div>
+
+            <!-- Page 1: Settings -->
+            <div id="page-settings" class="ios-page">
+              <div class="ios-h1">Settings</div>
+              <div class="ios-group">
+                <div class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #8e8e93">⚙</div>
+                    <span>General</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #0a84ff">☀</div>
+                    <span>Display &amp; Brightness</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+                <div id="row-acc" class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #0a84ff">♿</div>
+                    <span>Accessibility</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #30d158">🔋</div>
+                    <span>Battery</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+              </div>
+              <div class="ios-group">
+                <div class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #ff453a">🔒</div>
+                    <span>Face ID &amp; Passcode</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <div class="row-left">
+                    <div class="icon-box" style="background: #0a84ff">🛡</div>
+                    <span>Privacy &amp; Security</span>
+                  </div>
+                  <span class="chevron">›</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 2: Accessibility -->
+            <div id="page-accessibility" class="ios-page">
+              <div class="ios-nav">
+                <span class="ios-back">‹ Settings</span>
+                <span>Accessibility</span>
+                <span style="width: 70px"></span>
+              </div>
+              <div class="ios-group">
+                <div class="ios-row">
+                  <span>VoiceOver</span>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <span>Zoom</span>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <span>Touch</span>
+                  <span class="chevron">›</span>
+                </div>
+              </div>
+              <div class="ios-group">
+                <div id="row-ga" class="ios-row">
+                  <span style="font-weight: 600">Guided Access</span>
+                  <span class="chevron">›</span>
+                </div>
+                <div class="ios-row">
+                  <span>Siri</span>
+                  <span class="chevron">›</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 3: Guided Access Toggle -->
+            <div id="page-ga" class="ios-page">
+              <div class="ios-nav">
+                <span class="ios-back">‹ Back</span>
+                <span>Guided Access</span>
+                <span style="width: 60px"></span>
+              </div>
+              <div class="ios-group">
+                <div id="row-toggle" class="ios-row">
+                  <span style="font-weight: 600">Guided Access</span>
+                  <div id="ga-toggle" class="toggle">
+                    <div id="ga-knob" class="toggle-knob"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ios-desc">
+                Guided Access keeps the iPhone in a single app and allows you to control which features are available. Triple-click the Side Button to start.
+              </div>
+            </div>
+
+            <!-- Page 4: Photos + Triple Click + Start -->
+            <div id="page-photos" class="ios-page">
+              <div id="ga-bar" class="ga-bar">
+                <span style="color: #8e8e93; font-size: 22px">Cancel</span>
+                <span class="ga-title">Guided Access</span>
+                <span id="ga-start" class="ga-start">Start</span>
+              </div>
+              <div class="photo-canvas">
+                <div class="photo-badge">عکس داخل گالری 📸</div>
+              </div>
+              <div id="lock-overlay" class="lock-overlay">
+                <div id="lock-card" class="lock-card">
+                  <div class="lock-icon">🔒</div>
+                  <div class="lock-en">Guided Access Started</div>
+                  <div class="lock-fa">صفحه کامل قفل شد!</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tap-dot" class="tap-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const label = document.getElementById("step-label");
+
+      // Clean straight-on cinematic intro & gentle studio float across 15s (no tilt)
+      tl.fromTo(
+        "#phone-stage",
+        { y: 70, opacity: 0, scale: 0.92 },
+        { y: 0, opacity: 1, scale: 1.0, duration: 1.0, ease: "power3.out" },
+        0
+      );
+      // Subtle vertical float & gentle zoom-in during steps
+      tl.to("#phone-stage", { y: -12, scale: 1.03, duration: 4.5, ease: "sine.inOut" }, 1.1);
+      tl.to("#phone-stage", { y: 4, scale: 1.0, duration: 4.5, ease: "sine.inOut" }, 5.6);
+      tl.to("#phone-stage", { y: -8, scale: 1.02, duration: 4.9, ease: "sine.inOut" }, 10.1);
+
+      // Step 1 (1.5s - 3.4s): Highlight & tap Accessibility
+      tl.to("#row-acc", { backgroundColor: "rgba(10,132,255,0.28)", duration: 0.35 }, 1.5);
+      tl.fromTo(
+        "#tap-dot",
+        { left: 320, top: 385, opacity: 0, scale: 1.2 },
+        { opacity: 1, scale: 0.72, duration: 0.28, ease: "power2.out", immediateRender: false },
+        1.85
+      );
+      tl.to("#tap-dot", { opacity: 0, scale: 1.35, duration: 0.32 }, 2.25);
+
+      // Push to Accessibility page (2.7s)
+      tl.call(() => (label.textContent = "۲. بزن روی Guided Access"), null, 2.75);
+      tl.to("#page-settings", { x: "-30%", opacity: 0.35, duration: 0.55, ease: "power3.inOut" }, 2.75);
+      tl.to("#page-accessibility", { x: "0%", duration: 0.55, ease: "power3.inOut" }, 2.75);
+
+      // Step 2 (3.9s - 5.4s): Highlight & tap Guided Access
+      tl.to("#row-ga", { backgroundColor: "rgba(10,132,255,0.28)", duration: 0.35 }, 3.9);
+      tl.fromTo(
+        "#tap-dot",
+        { left: 290, top: 472, opacity: 0, scale: 1.2 },
+        { opacity: 1, scale: 0.72, duration: 0.28, ease: "power2.out", immediateRender: false },
+        4.25
+      );
+      tl.to("#tap-dot", { opacity: 0, scale: 1.35, duration: 0.32 }, 4.65);
+
+      // Push to Guided Access Toggle page (5.2s)
+      tl.call(() => (label.textContent = "۳. تیک Guided Access رو روشن کن"), null, 5.2);
+      tl.to("#page-accessibility", { x: "-30%", opacity: 0.35, duration: 0.55, ease: "power3.inOut" }, 5.2);
+      tl.to("#page-ga", { x: "0%", duration: 0.55, ease: "power3.inOut" }, 5.2);
+
+      // Step 3 (6.4s - 8.2s): Tap & switch toggle ON
+      tl.fromTo(
+        "#tap-dot",
+        { left: 465, top: 205, opacity: 0, scale: 1.2 },
+        { opacity: 1, scale: 0.72, duration: 0.28, ease: "power2.out", immediateRender: false },
+        6.4
+      );
+      tl.to("#ga-toggle", { backgroundColor: "#30d158", duration: 0.35, ease: "power2.out" }, 6.7);
+      tl.to("#ga-knob", { x: 32, duration: 0.35, ease: "back.out(1.7)" }, 6.7);
+      tl.to("#tap-dot", { opacity: 0, scale: 1.35, duration: 0.32 }, 6.95);
+
+      // Switch to Photos screen (8.2s)
+      tl.call(() => (label.textContent = "۴. توی عکس ۳ بار پاور رو بزن!"), null, 8.2);
+      tl.to("#page-ga", { opacity: 0, duration: 0.45 }, 8.2);
+      tl.to("#page-photos", { x: "0%", duration: 0.6, ease: "power3.out" }, 8.25);
+
+      // Triple-click Side Power Button pulse (9.1s - 11.2s)
+      tl.to("#power-badge", { opacity: 1, x: 0, duration: 0.38, ease: "back.out(1.5)" }, 9.0);
+      [9.25, 9.8, 10.35].forEach((t) => {
+        tl.fromTo(
+          "#power-ring",
+          { opacity: 1, scale: 0.45 },
+          { opacity: 0, scale: 1.45, duration: 0.42, ease: "power2.out", immediateRender: false },
+          t
+        );
+        tl.to("#power-btn", { background: "#ff5e1a", duration: 0.14 }, t);
+        tl.to("#power-btn", { background: "linear-gradient(180deg, #9a9894, #494846)", duration: 0.2 }, t + 0.16);
+      });
+
+      // Guided Access top bar drops in + Start tapped (11.1s - 12.4s)
+      tl.to("#power-badge", { opacity: 0, x: 24, duration: 0.3 }, 11.1);
+      tl.to("#ga-bar", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 11.15);
+      tl.fromTo(
+        "#tap-dot",
+        { left: 486, top: 122, opacity: 0, scale: 1.2 },
+        { opacity: 1, scale: 0.72, duration: 0.25, immediateRender: false },
+        11.8
+      );
+      tl.to("#ga-start", { scale: 0.9, duration: 0.14 }, 12.0);
+      tl.to("#ga-start", { scale: 1, duration: 0.14 }, 12.16);
+      tl.to("#tap-dot", { opacity: 0, scale: 1.35, duration: 0.28 }, 12.2);
+
+      // Final Lock Confirmation (12.6s - 15.0s)
+      tl.call(() => (label.textContent = "تمام! دیگه تکون نمی‌خوره 🔒"), null, 12.6);
+      tl.to("#lock-overlay", { opacity: 1, duration: 0.4 }, 12.6);
+      tl.to("#lock-card", { scale: 1, duration: 0.48, ease: "back.out(1.5)" }, 12.65);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

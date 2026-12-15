@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""
+Reusable Instagram Reels Auto-Editor for Google Flow (Omni) clips:
+- Sorts clips naturally (scene1, scene2, ...)
+- Stitches with cinematic short crossfade (video + audio)
+- Normalizes audio to Instagram Reels standard (-14 LUFS)
+- Upscales cleanly to 1080x1920 (9:16)
+- Auto-generates RTL Persian subtitles (.ass with Vazirmatn Bold) via faster-whisper
+- Burns subtitles with libass and exports Reels-ready H.264 MP4
+"""
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def natural_key(path: Path):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", path.name)]
+
+
+def get_duration(path: Path) -> float:
+    out = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(path)
+    ], text=True).strip()
+    return float(out)
+
+
+def fmt_ass_time(sec: float) -> str:
+    h = int(sec // 3600)
+    m = int((sec % 3600) // 60)
+    s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def stitch_clips(clips: list[Path], out_path: Path, fade: float = 0.25) -> None:
+    durations = [get_duration(c) for c in clips]
+    cmd = ["ffmpeg", "-y"]
+    for c in clips:
+        cmd += ["-i", str(c)]
+
+    n = len(clips)
+    if n == 1:
+        vf = "[0:v]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p[vout]"
+        af = "[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+        filter_complex = f"{vf};{af}"
+    else:
+        v_filters = []
+        a_filters = []
+        for i in range(n):
+            v_filters.append(f"[{i}:v]scale=1080:1920:flags=lanczos,fps=30,settb=AVTB,format=yuv420p[v{i}]")
+            a_filters.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}]")
+
+        # Chain xfade for video and acrossfade for audio
+        v_prev = "v0"
+        a_prev = "a0"
+        offset = 0.0
+        for i in range(1, n):
+            offset += durations[i - 1] - fade
+            v_next = f"vx{i}" if i < n - 1 else "vout"
+            a_next = f"ax{i}" if i < n - 1 else "amix_raw"
+            v_filters.append(f"[{v_prev}][v{i}]xfade=transition=fade:duration={fade:.3f}:offset={offset:.3f}[{v_next}]")
+            a_filters.append(f"[{a_prev}][a{i}]acrossfade=d={fade:.3f}:c1=tri:c2=tri[{a_next}]")
+            v_prev = v_next
+            a_prev = a_next
+
+        a_filters.append("[amix_raw]loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+        filter_complex = ";".join(v_filters + a_filters)
+
+    cmd += [
+        "-filter_complex", filter_complex,
+        "-map", "[vout]", "-map", "[aout]",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart",
+        str(out_path),
+    ]
+    subprocess.run(cmd, check=True)
+
+
+def generate_persian_ass(video_path: Path, ass_path: Path, model_size: str = "small") -> list[tuple[float, float, str]]:
+    from faster_whisper import WhisperModel
+
+    wav_path = ass_path.with_suffix(".wav")
+    subprocess.run([
+        "ffmpeg", "-y", "-i", str(video_path),
+        "-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1",
+        str(wav_path),
+    ], check=True, capture_output=True)
+
+    import wave
+    import numpy as np
+
+    with wave.open(str(wav_path), "rb") as wf:
+        pcm = wf.readframes(wf.getnframes())
+    audio_np = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+
+    model = WhisperModel(model_size, device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(audio_np, language="fa", vad_filter=True)
+    subs = [(seg.start, seg.end, seg.text.strip()) for seg in segments if seg.text.strip()]
+    wav_path.unlink(missing_ok=True)
+
+    header = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: ReelsFA,Vazirmatn,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,4,2,2,80,80,340,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = [header]
+    for start, end, text in subs:
+        # Clean punctuation & wrap cleanly for vertical 9:16
+        clean = text.replace("\n", " ").strip()
+        lines.append(f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},ReelsFA,,0,0,0,,{clean}\n")
+
+    ass_path.write_text("".join(lines), encoding="utf-8")
+    return subs
+
+
+def burn_subtitles(video_in: Path, ass_path: Path, video_out: Path) -> None:
+    escaped = str(ass_path).replace("\\", "/").replace(":", "\\:")
+    subprocess.run([
+        "ffmpeg", "-y", "-i", str(video_in),
+        "-vf", f"ass='{escaped}'",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
+        "-c:a", "copy",
+        "-movflags", "+faststart",
+        str(video_out),
+    ], check=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Auto-edit Omni clips into a Reels-ready Persian video")
+    parser.add_argument("input_dir", help="Folder containing scene MP4 clips")
+    parser.add_argument("--out", default=None, help="Output MP4 path (default: <input_dir>/reel_final.mp4)")
+    parser.add_argument("--fade", type=float, default=0.25, help="Crossfade duration in seconds (default: 0.25)")
+    parser.add_argument("--no-subs", action="store_true", help="Skip Persian auto-subtitles")
+    parser.add_argument("--whisper-model", default="small", help="faster-whisper model size")
+    args = parser.parse_args()
+
+    in_dir = Path(args.input_dir).resolve()
+    clips = sorted(
+        [p for p in in_dir.glob("*.mp4") if not p.name.startswith("reel_")],
+        key=natural_key,
+    )
+    if not clips:
+        print(f"No .mp4 clips found in {in_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    out_path = Path(args.out).resolve() if args.out else (in_dir / "reel_final.mp4")
+    stitched_path = in_dir / "reel_stitched_nosubs.mp4"
+
+    print(f"🎬 Stitching {len(clips)} clips: {[c.name for c in clips]}")
+    stitch_clips(clips, stitched_path, fade=args.fade)
+
+    if args.no_subs:
+        stitched_path.replace(out_path)
+        print(f"✅ Done (no subs): {out_path}")
+        return
+
+    ass_path = in_dir / "reel_subtitles.ass"
+    print("🗣️ Transcribing Persian audio with faster-whisper...")
+    subs = generate_persian_ass(stitched_path, ass_path, model_size=args.whisper_model)
+    print(f"📝 Generated {len(subs)} Persian subtitle lines:")
+    for s, e, t in subs:
+        print(f"   [{s:05.2f}s - {e:05.2f}s] {t}")
+
+    if subs:
+        print("🔥 Burning Vazirmatn Persian subtitles...")
+        burn_subtitles(stitched_path, ass_path, out_path)
+        stitched_path.unlink(missing_ok=True)
+    else:
+        print("⚠️ No speech detected — keeping stitched video without subtitles.")
+        stitched_path.replace(out_path)
+
+    print(f"✅ Final Reels video ready: {out_path}")
+
+
+if __name__ == "__main__":
+    main()
