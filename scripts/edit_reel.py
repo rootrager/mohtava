@@ -35,40 +35,96 @@ def fmt_ass_time(sec: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-def stitch_clips(clips: list[Path], out_path: Path, fade: float = 0.25) -> None:
+def stitch_clips(
+    clips: list[Path],
+    out_path: Path,
+    fade: float = 0.25,
+    grade: bool = True,
+    endcard_dur: float = 0.0,
+    endcard_title: str = "ادامهٔ داستان در قسمت ۲",
+    endcard_cta: str = "فالو کن تا قسمت بعدی رو از دست ندی",
+    endcard_sub: str = "کامنت کن: قسمت بعدی",
+    font: str = "Noto Sans Arabic",
+) -> None:
     durations = [get_duration(c) for c in clips]
-    cmd = ["ffmpeg", "-y"]
+    cmd = ["ffmpeg", "-y", "-loglevel", "warning"]
     for c in clips:
         cmd += ["-i", str(c)]
 
+    grade_f = ",eq=contrast=1.04:saturation=1.05:brightness=-0.01,unsharp=5:5:0.4:5:5:0.0" if grade else ""
     n = len(clips)
-    if n == 1:
-        vf = "[0:v]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p[vout]"
-        af = "[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
-        filter_complex = f"{vf};{af}"
-    else:
-        v_filters = []
-        a_filters = []
-        for i in range(n):
-            v_filters.append(f"[{i}:v]scale=1080:1920:flags=lanczos,fps=30,settb=AVTB,format=yuv420p[v{i}]")
-            a_filters.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}]")
 
-        # Chain xfade for video and acrossfade for audio
+    v_filters = []
+    a_filters = []
+    for i in range(n):
+        v_filters.append(f"[{i}:v]scale=1080:1920:flags=lanczos,fps=30,settb=AVTB{grade_f},format=yuv420p[v{i}]")
+        a_filters.append(f"[{i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}]")
+
+    if n == 1:
+        v_prev = "v0"
+        a_prev = "a0"
+        total_dur = durations[0]
+    else:
         v_prev = "v0"
         a_prev = "a0"
         offset = 0.0
         for i in range(1, n):
             offset += durations[i - 1] - fade
-            v_next = f"vx{i}" if i < n - 1 else "vout"
-            a_next = f"ax{i}" if i < n - 1 else "amix_raw"
+            v_next = f"vx{i}"
+            a_next = f"ax{i}"
             v_filters.append(f"[{v_prev}][v{i}]xfade=transition=fade:duration={fade:.3f}:offset={offset:.3f}[{v_next}]")
             a_filters.append(f"[{a_prev}][a{i}]acrossfade=d={fade:.3f}:c1=tri:c2=tri[{a_next}]")
             v_prev = v_next
             a_prev = a_next
+        total_dur = sum(durations) - fade * (n - 1)
 
-        a_filters.append("[amix_raw]loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
-        filter_complex = ";".join(v_filters + a_filters)
+    endcard_ass = None
+    if endcard_dur > 0:
+        endcard_ass = out_path.with_suffix(".endcard.ass")
+        ass_content = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
 
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: EndTitle,{font},74,&H0038D0FF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,3,5,80,80,0,1
+Style: EndCTA,{font},58,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,2,5,80,80,0,1
+Style: EndSub,{font},46,&H00C8C8D2,&H0000FFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.15,{fmt_ass_time(endcard_dur)},EndTitle,,0,0,0,,{{\\pos(540,780)\\fad(250,250)}}{endcard_title}
+Dialogue: 0,0:00:00.40,{fmt_ass_time(endcard_dur)},EndCTA,,0,0,0,,{{\\pos(540,940)\\fad(300,250)}}{endcard_cta}
+Dialogue: 0,0:00:00.70,{fmt_ass_time(endcard_dur)},EndSub,,0,0,0,,{{\\pos(540,1090)\\fad(300,250)}}{endcard_sub}
+"""
+        endcard_ass.write_text(ass_content, encoding="utf-8")
+        escaped_ass = str(endcard_ass).replace("\\", "/").replace(":", "\\:")
+
+        # Dark cinematic card + subtle bass impact sting
+        v_filters.append(
+            f"color=c=#0B0B10:s=1080x1920:r=30:d={endcard_dur:.3f},settb=AVTB,"
+            f"ass='{escaped_ass}',format=yuv420p[vend]"
+        )
+        ec_offset = max(0.0, total_dur - fade)
+        v_filters.append(
+            f"[{v_prev}][vend]xfade=transition=fade:duration={fade:.3f}:offset={ec_offset:.3f}[vout]"
+        )
+        # Synthesize a soft low cinematic bass boom (55Hz decaying sine) for the cliffhanger sting
+        a_filters.append(
+            f"aevalsrc=0.35*sin(2*PI*55*t)*exp(-2.8*t):s=48000:c=stereo:d={endcard_dur:.3f}[aend]"
+        )
+        a_filters.append(
+            f"[{a_prev}][aend]acrossfade=d={fade:.3f}:c1=tri:c2=tri,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+        )
+    else:
+        fade_out_st = max(0.0, total_dur - 0.4)
+        v_filters.append(f"[{v_prev}]fade=t=out:st={fade_out_st:.3f}:d=0.4[vout]")
+        a_filters.append(f"[{a_prev}]afade=t=out:st={fade_out_st:.3f}:d=0.4,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+
+    filter_complex = ";".join(v_filters + a_filters)
     cmd += [
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", "[aout]",
@@ -78,6 +134,8 @@ def stitch_clips(clips: list[Path], out_path: Path, fade: float = 0.25) -> None:
         str(out_path),
     ]
     subprocess.run(cmd, check=True)
+    if endcard_ass:
+        endcard_ass.unlink(missing_ok=True)
 
 
 def generate_persian_ass(video_path: Path, ass_path: Path, model_size: str = "small") -> list[tuple[float, float, str]]:
@@ -111,7 +169,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: ReelsFA,Vazirmatn,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,4,2,2,80,80,340,1
+Style: ReelsFA,Noto Sans Arabic,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,4,2,2,80,80,340,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -144,6 +202,12 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="Output MP4 path (default: <input_dir>/reel_final.mp4)")
     parser.add_argument("--fade", type=float, default=0.25, help="Crossfade duration in seconds (default: 0.25)")
     parser.add_argument("--no-subs", action="store_true", help="Skip Persian auto-subtitles")
+    parser.add_argument("--no-grade", action="store_true", help="Skip cinematic color grade & sharpen")
+    parser.add_argument("--no-endcard", action="store_true", help="Disable Follow-Hook endcard")
+    parser.add_argument("--endcard-dur", type=float, default=2.8, help="Follow-Hook endcard duration in seconds (default: 2.8)")
+    parser.add_argument("--endcard-title", default="ادامهٔ داستان در قسمت ۲", help="Endcard main Persian headline")
+    parser.add_argument("--endcard-cta", default="فالو کن تا قسمت بعدی رو از دست ندی", help="Endcard follow CTA line")
+    parser.add_argument("--endcard-sub", default="کامنت کن: قسمت بعدی", help="Endcard secondary comment CTA")
     parser.add_argument("--whisper-model", default="small", help="faster-whisper model size")
     args = parser.parse_args()
 
@@ -157,10 +221,21 @@ def main() -> None:
         sys.exit(1)
 
     out_path = Path(args.out).resolve() if args.out else (in_dir / "reel_final.mp4")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     stitched_path = in_dir / "reel_stitched_nosubs.mp4"
 
-    print(f"🎬 Stitching {len(clips)} clips: {[c.name for c in clips]}")
-    stitch_clips(clips, stitched_path, fade=args.fade)
+    endcard_dur = 0.0 if args.no_endcard else args.endcard_dur
+    print(f"🎬 Stitching {len(clips)} clips: {[c.name for c in clips]} (endcard={endcard_dur}s)")
+    stitch_clips(
+        clips,
+        stitched_path,
+        fade=args.fade,
+        grade=not args.no_grade,
+        endcard_dur=endcard_dur,
+        endcard_title=args.endcard_title,
+        endcard_cta=args.endcard_cta,
+        endcard_sub=args.endcard_sub,
+    )
 
     if args.no_subs:
         stitched_path.replace(out_path)

@@ -1,0 +1,73 @@
+{
+  "slug": "saat-gomshodeh",
+  "title_fa": "ساعتِ گم‌شده",
+  "genre": "Turkish-Iranian Mansion Moral Drama",
+  "target_emotion": "خشم از بی‌عدالتی + همدلی/بغض + تعلیق لو رفتن دروغ",
+  "aspect_ratio": "9:16",
+  "default_model": "google/gemini-omni-1.2-flash",
+  "visual_style": "35mm cinema lens, natural skin texture, rich dramatic Turkish-Iranian TV drama color grading, 4K photorealistic",
+  "dialogue_rule": "All spoken dialogue is strictly in natural colloquial Tehran Persian (Farsi) with clear emotional delivery, no English speech.",
+  "characters": {
+    "arman": {
+      "name_fa": "آرمان",
+      "role": "ارباب عمارت",
+      "prompt_anchor": "45-year-old aristocratic Iranian man, neatly combed salt-and-pepper hair, trimmed beard, dark charcoal three-piece tailored suit, crisp white dress shirt, dark silk tie, calm piercing eyes",
+      "voice_style_fa": "بم، آرام، مقتدر و کنترل‌شده",
+      "ref_image": "refs/arman.jpg"
+    },
+    "sara": {
+      "name_fa": "سارا",
+      "role": "خدمتکار جوان و مظلوم",
+      "prompt_anchor": "23-year-old humble Iranian woman, dark hair tied in a neat low bun (no headscarf), modest dark olive-gray cotton housemaid dress with a simple beige apron, expressive dark eyes",
+      "voice_style_fa": "آرام، لرزان، با بغض و محترمانه",
+      "ref_image": "refs/sara.jpg"
+    },
+    "leila": {
+      "name_fa": "لیلا",
+      "role": "همسر مغرور و مرموز آرمان",
+      "prompt_anchor": "38-year-old wealthy Iranian woman, sleek dark wavy hair, burgundy silk dress, gold jewelry, sharp arrogant expression",
+      "voice_style_fa": "تند، تحقیرآمیز، و هنگام لو رفتن مضطرب",
+      "ref_image": "refs/leila.jpg"
+    }
+  },
+  "locations": {
+    "mansion_foyer": {
+      "prompt_anchor": "Grand luxury Persian-Turkish mansion foyer with polished marble floors, warm crystal chandelier lighting, heavy wooden front door",
+      "ref_image": null
+    },
+    "grand_staircase": {
+      "prompt_anchor": "Grand curved marble staircase with ornate black iron railings and warm wall sconces",
+      "ref_image": null
+    }
+  },
+  "objects": {
+    "vintage_watch": {
+      "prompt_anchor": "Vintage gold mechanical wristwatch with a dark brown leather strap",
+      "ref_image": "refs/vintage_watch.jpg"
+    }
+  },
+  "episodes": [
+    {
+      "ep": 1,
+      "title": "ساعتِ گم‌شده — تهمت در عمارت",
+      "summary": "لیلا به سارا تهمت دزدیدن ساعت یادگار پدر آرمان را می‌زند. سارا کیفش را خالی می‌کند و فقط قرص مادرش بیرون می‌آید. آرمان به اضطراب لیلا شک می‌کند، به اتاق خواب می‌رود و ساعت را همراه یک رسید دست‌نویس زیر شال ابریشمی در کشوی لیلا پیدا می‌کند. آرمان پایین می‌آید و ساعت را جلوی چشم لیلا می‌گیرد.",
+      "open_mysteries": [
+        "روی رسید دست‌نویس کنار ساعت چه نوشته شده و اسم چه کسی هست؟",
+        "لیلا ساعت را برای پرداخت چه بدهی یا به چه کسی می‌خواسته بدهد؟",
+        "آرمان چه برخوردی با لیلا و سارا می‌کند؟"
+      ],
+      "cliffhanger": "آرمان ساعت را جلوی چشم لیلا می‌گیرد: «این ساعتِ پدرمه... حالا بگو کی دزده، لیلا؟»",
+      "scenario_file": "outputs/scenarios/2026-12-14-saat-gomshodeh-ep1.md",
+      "export_file": "studio/export/saat-gomshodeh-ep1-final.mp4",
+      "trial_metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "saves": null,
+        "new_follows": null,
+        "avg_watch_sec": null
+      }
+    }
+  ]
+}

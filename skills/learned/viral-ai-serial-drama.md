@@ -33,7 +33,15 @@ This skill combines:
 
 ---
 
-## 3. Production & Model Mapping (Hybrid Workflow)
+## 3. Structural Remix / Format Clone Mode (Link -> Clone with New Cast & Setting)
+When the user provides a viral Reel URL and asks to recreate it (no need to invent a plot from scratch):
+1. **Extract the Skeleton:** Download (`yt-dlp`), extract keyframes (`ffmpeg`), and capture beat timing, camera angles, emotional turns, and cliffhanger structure.
+2. **Keep 100% of the Proven Mechanics:** Preserve the exact scene count, shot pacing, class/emotional contrast, reveal timing, and cliffhanger beat.
+3. **Swap the Skin Completely:** Replace **characters** (new faces, ages, relationships), **setting/location** (e.g., mansion -> luxury clinic / restaurant / tailoring shop / car showroom), **object anchor** (e.g., watch -> ring / envelope / car key), and write fresh **natural Tehran Persian dialogue** + a **Follow-Worthy Cliffhanger**.
+4. **Output Ready-to-Generate Prompts:** Deliver a locked Visual Bible + scene-by-scene 10s English prompts (with explicit Persian dialogue) ready for Google Flow Omni 1.2 Flash or OpenRouter.
+
+## 4. Production & Model Mapping (Hybrid Workflow)
+
 - **Visuals (AI Video via OpenRouter — Silent/Ambient):**
   - **Budget / Testing:** `google/veo-3.1-lite` (720p/1080p, `generate_audio=false`) or `x-ai/grok-imagine-video-1.5-lite` (720p, up to 15s).
   - **Character Consistency & Frame Control (`first_frame` / `last_frame`):** `google/gemini-omni-1.2-flash` or `bytedance/seedance-2.5`.

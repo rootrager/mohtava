@@ -1,0 +1,25 @@
+{
+  "trials": [
+    {
+      "id": "saat-gomshodeh-ep1",
+      "date": "2026-12-15",
+      "series_slug": "saat-gomshodeh",
+      "ep": 1,
+      "genre": "mansion-class-contrast",
+      "hook_type": "unfair-accusation",
+      "cliffhanger_type": "open-ending-with-follow-endcard",
+      "duration_sec": 61.5,
+      "model": "google/gemini-omni-1.2-flash",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "saves": null,
+        "new_follows": null,
+        "avg_watch_sec": null
+      },
+      "notes": "First Persian-dialogue Omni 1.2 Flash episode with Follow-Hook endcard"
+    }
+  ]
+}
