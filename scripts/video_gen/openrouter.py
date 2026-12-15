@@ -113,12 +113,14 @@ class OpenRouterProvider(VideoProvider):
         frame_images = []
         if req.first_frame_path:
             frame_images.append({
-                "role": "first_frame",
+                "type": "image_url",
+                "frame_type": "first_frame",
                 "image_url": {"url": _encode_image_data_uri(req.first_frame_path)},
             })
         if req.last_frame_path:
             frame_images.append({
-                "role": "last_frame",
+                "type": "image_url",
+                "frame_type": "last_frame",
                 "image_url": {"url": _encode_image_data_uri(req.last_frame_path)},
             })
         if frame_images:
@@ -137,7 +139,7 @@ class OpenRouterProvider(VideoProvider):
         status = (resp.get("status") or "unknown").lower()
         video_url = None
         # Handle common OpenRouter response shapes for output URLs
-        outputs = resp.get("outputs") or resp.get("data") or []
+        outputs = resp.get("urls") or resp.get("unsigned_urls") or resp.get("outputs") or resp.get("data") or []
         if isinstance(outputs, list) and outputs:
             first = outputs[0]
             if isinstance(first, dict):
