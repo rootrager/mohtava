@@ -165,7 +165,10 @@ class OpenRouterProvider(VideoProvider):
 
     def download(self, video_url: str, out_path: Path) -> Path:
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(video_url, headers={"User-Agent": "Mohtava/1.0"})
+        headers = {"User-Agent": "Mohtava/1.0"}
+        if "openrouter.ai" in video_url and self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        req = urllib.request.Request(video_url, headers=headers)
         with urllib.request.urlopen(req, timeout=180) as resp, open(out_path, "wb") as f:
             while True:
                 chunk = resp.read(1 << 16)
