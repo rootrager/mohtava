@@ -1,0 +1,59 @@
+{
+  "slug": "paket-zard",
+  "title_fa": "پاکتِ زرد",
+  "genre": "Iranian Street Emotional Moral Drama",
+  "target_emotion": "خشم از تحقیر + همدلی/بغض + شوکِ راز خانوادگی (فالو-هوک)",
+  "aspect_ratio": "9:16",
+  "default_model": "google/gemini-omni-1.2-flash",
+  "visual_style": "35mm cinema lens, natural skin texture, wet autumn Tehran street reflections, moody cinematic Iranian-Turkish drama color grading, 4K photorealistic",
+  "dialogue_rule": "All spoken dialogue is strictly in natural colloquial Tehran Persian (Farsi) with clear emotional delivery, no English speech.",
+  "characters": {
+    "karim": {
+      "name_fa": "عمو کریم",
+      "role": "پیرمرد گل‌فروشِ باعزت",
+      "prompt_anchor": "68-year-old humble Iranian man with weathered kind face, white stubble, dark gray knit beanie, worn brown-gray wool coat over a faded sweater, sitting beside a rustic wooden crate of red roses on a wet autumn sidewalk",
+      "voice_style_fa": "پیر، مهربان، آرام و بغض‌آلود",
+      "ref_image": null
+    },
+    "amir": {
+      "name_fa": "امیر",
+      "role": "جوان ثروتمند و مغرور",
+      "prompt_anchor": "32-year-old wealthy arrogant Iranian man with styled dark hair, neat short beard, sleek black tailored wool overcoat over a black turtleneck, luxury silver wristwatch, cold impatient expression",
+      "voice_style_fa": "تند، مغرور، بی‌حوصله",
+      "ref_image": null
+    }
+  },
+  "locations": {
+    "tehran_sidewalk": {
+      "prompt_anchor": "Rainy autumn Tehran street sidewalk lined with wet golden plane-tree leaves, warm shopfront lights, parked Iranian sedans in soft background bokeh, overcast late-afternoon light",
+      "ref_image": null
+    }
+  },
+  "objects": {
+    "yellow_envelope": {
+      "prompt_anchor": "Thick slightly crumpled yellow manila envelope stamped with a faint red seal, containing cash and a faded old family photograph",
+      "ref_image": null
+    }
+  },
+  "episodes": [
+    {
+      "ep": 1,
+      "title": "پاکتِ زرد — تحقیر زیر باران",
+      "summary": "امیرِ ثروتمند در خیابان بارانی تهران با بی‌حوصلگی به سبد گل عمو کریم تنه می‌زند و او را تحقیر می‌کند. موقع سوار شدن به ماشین، یک پاکت زرد ضخیم از جیب پالتوی امیر روی زمین می‌افتد. عمو کریم پاکت را برمی‌دارد و دنبالش می‌دود اما ماشین می‌رود. وقتی عمو کریم گوشهٔ پاکت خیس را باز می‌کند تا شماره‌ای پیدا کند، یک عکس قدیمی از داخلش می‌افتد و عمو کریم با اشک می‌فهمد عکسِ پسر گم‌شدهٔ خودش است!",
+      "open_mysteries": [
+        "عکس پسرِ عمو کریم در پاکتِ امیرِ ثروتمند چیکار می‌کند؟",
+        "آیا امیر خودش همان پسر یا مرتبط با خانوادهٔ عمو کریم است؟",
+        "وقتی امیر برای گرفتن پاکت برمی‌گردد چه اتفاقی می‌افتد؟"
+      ],
+      "cliffhanger": "عمو کریم به عکس قدیمی خیره می‌شود و با اشک زمزمه می‌کند: «این... این عکسِ پسرِ خودمه؟!» و هم‌زمان صدای ترمز ماشین امیر در خیابان می‌پیچد.",
+      "scenario_file": "outputs/scenarios/2026-12-16-paket-zard-ep1.md",
+      "export_file": null,
+      "trial_metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "new_follows": null
+      }
+    }
+  ]
+}
