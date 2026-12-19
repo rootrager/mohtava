@@ -101,6 +101,15 @@ def cmd_generate(args: argparse.Namespace) -> None:
         print(f"Model '{args.model}' not found on {provider.name}.", file=sys.stderr)
         sys.exit(1)
 
+    first_frame = Path(args.ref).resolve() if args.ref else None
+    last_frame = Path(args.last_ref).resolve() if args.last_ref else None
+    if first_frame and not first_frame.exists():
+        print(f"Reference image not found: {first_frame}", file=sys.stderr)
+        sys.exit(1)
+    if last_frame and not last_frame.exists():
+        print(f"Last-frame reference image not found: {last_frame}", file=sys.stderr)
+        sys.exit(1)
+
     req = GenerationRequest(
         prompt=args.prompt,
         model_id=args.model,
@@ -108,8 +117,8 @@ def cmd_generate(args: argparse.Namespace) -> None:
         resolution=args.res,
         aspect_ratio=args.ratio,
         generate_audio=not args.no_audio,
-        first_frame_path=Path(args.ref).resolve() if args.ref else None,
-        last_frame_path=Path(args.last_ref).resolve() if args.last_ref else None,
+        first_frame_path=first_frame,
+        last_frame_path=last_frame,
         seed=args.seed,
     )
 

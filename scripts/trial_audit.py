@@ -55,7 +55,11 @@ def cmd_log(args: argparse.Namespace) -> None:
     data = load_log()
     trials = data.setdefault("trials", [])
 
-    metrics = {
+    idx = next((i for i, t in enumerate(trials) if t["id"] == args.id), None)
+    existing = trials[idx] if idx is not None else {}
+    existing_metrics = existing.get("metrics") or {}
+
+    new_metrics = {
         "views": args.views,
         "likes": args.likes,
         "comments": args.comments,
@@ -64,21 +68,24 @@ def cmd_log(args: argparse.Namespace) -> None:
         "new_follows": args.follows,
         "avg_watch_sec": args.avg_watch,
     }
+    metrics = {
+        k: (v if v is not None else existing_metrics.get(k))
+        for k, v in new_metrics.items()
+    }
     entry = {
         "id": args.id,
-        "date": args.date or str(date.today()),
-        "series_slug": args.series,
-        "ep": args.ep,
-        "genre": args.genre,
-        "hook_type": args.hook,
-        "cliffhanger_type": args.cliffhanger,
-        "duration_sec": args.dur,
-        "model": args.model,
+        "date": args.date or existing.get("date") or str(date.today()),
+        "series_slug": args.series if args.series is not None else existing.get("series_slug"),
+        "ep": args.ep if args.ep is not None else existing.get("ep"),
+        "genre": args.genre or existing.get("genre") or "mansion-class-contrast",
+        "hook_type": args.hook or existing.get("hook_type") or "unfair-accusation",
+        "cliffhanger_type": args.cliffhanger or existing.get("cliffhanger_type") or "second-twist-follow-hook",
+        "duration_sec": args.dur if args.dur is not None else existing.get("duration_sec", 60.0),
+        "model": args.model or existing.get("model") or "google/gemini-omni-1.2-flash",
         "metrics": metrics,
-        "notes": args.notes,
+        "notes": args.notes if args.notes is not None else existing.get("notes", ""),
     }
 
-    idx = next((i for i, t in enumerate(trials) if t["id"] == args.id), None)
     if idx is not None:
         trials[idx] = entry
         action = "Updated"
@@ -88,8 +95,8 @@ def cmd_log(args: argparse.Namespace) -> None:
 
     save_log(data)
     synced = False
-    if args.series and args.ep is not None:
-        synced = sync_to_series_bible(args.series, args.ep, metrics)
+    if entry["series_slug"] and entry["ep"] is not None:
+        synced = sync_to_series_bible(entry["series_slug"], entry["ep"], metrics)
     print(f"✅ {action} trial '{args.id}' in {LOG_PATH}" + (" (synced to series_bible.json)" if synced else ""))
 
 
@@ -150,11 +157,11 @@ def main() -> None:
     p_log.add_argument("--series", default=None, help="Series slug")
     p_log.add_argument("--ep", type=int, default=None, help="Episode number")
     p_log.add_argument("--date", default=None, help="YYYY-MM-DD")
-    p_log.add_argument("--genre", default="mansion-class-contrast")
-    p_log.add_argument("--hook", default="unfair-accusation")
-    p_log.add_argument("--cliffhanger", default="second-twist-follow-hook")
-    p_log.add_argument("--dur", type=float, default=60.0, help="Video duration in seconds")
-    p_log.add_argument("--model", default="google/gemini-omni-1.2-flash")
+    p_log.add_argument("--genre", default=None)
+    p_log.add_argument("--hook", default=None)
+    p_log.add_argument("--cliffhanger", default=None)
+    p_log.add_argument("--dur", type=float, default=None, help="Video duration in seconds")
+    p_log.add_argument("--model", default=None)
     p_log.add_argument("--views", type=int, default=None)
     p_log.add_argument("--likes", type=int, default=None)
     p_log.add_argument("--comments", type=int, default=None)
@@ -162,7 +169,7 @@ def main() -> None:
     p_log.add_argument("--saves", type=int, default=None)
     p_log.add_argument("--follows", type=int, default=None)
     p_log.add_argument("--avg-watch", type=float, default=None, dest="avg_watch")
-    p_log.add_argument("--notes", default="")
+    p_log.add_argument("--notes", default=None)
     p_log.set_defaults(func=cmd_log)
 
     p_rep = sub.add_parser("report", help="Print ranked Trial performance & winning formulas")

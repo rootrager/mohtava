@@ -11,6 +11,7 @@ Reusable Instagram Reels Auto-Editor for Google Flow (Omni) clips:
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -238,7 +239,7 @@ def main() -> None:
     )
 
     if args.no_subs:
-        stitched_path.replace(out_path)
+        shutil.move(str(stitched_path), str(out_path))
         print(f"✅ Done (no subs): {out_path}")
         return
 
@@ -250,12 +251,12 @@ def main() -> None:
         print(f"   [{s:05.2f}s - {e:05.2f}s] {t}")
 
     if subs:
-        print("🔥 Burning Vazirmatn Persian subtitles...")
+        print("🔥 Burning Persian subtitles...")
         burn_subtitles(stitched_path, ass_path, out_path)
         stitched_path.unlink(missing_ok=True)
     else:
         print("⚠️ No speech detected — keeping stitched video without subtitles.")
-        stitched_path.replace(out_path)
+        shutil.move(str(stitched_path), str(out_path))
 
     print(f"✅ Final Reels video ready: {out_path}")
 

@@ -76,6 +76,8 @@ def download_video(url: str, out_dir: Path, browser: str) -> tuple[Path, dict]:
 
 def extract_keyframes(video_path: Path, frames_dir: Path, max_frames: int = 10) -> list[str]:
     frames_dir.mkdir(parents=True, exist_ok=True)
+    for old_frame in frames_dir.glob("frame_*.jpg"):
+        old_frame.unlink(missing_ok=True)
     # Get duration via ffprobe
     probe = run([
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -133,7 +135,7 @@ def main() -> None:
     parser.add_argument("url", help="Instagram Reel or Post URL")
     parser.add_argument(
         "--browser",
-        default="chromium:/home/mhdi/.config/net.imput.helium/Default",
+        default=f"chromium:{Path.home() / '.config/net.imput.helium/Default'}",
         help="Browser for yt-dlp cookies (defaults to Helium profile)",
     )
     parser.add_argument("--whisper-model", default="small", help="faster-whisper model size (tiny, base, small, medium)")
