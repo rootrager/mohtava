@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DOC = ROOT / "skills" / "learned" / "human-drama-engine.md"
+SWIPE_FILE = ROOT / "skills" / "learned" / "viral-swipe-file.json"
 OUT_DIR = ROOT / "outputs" / "scenarios"
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
@@ -101,20 +102,40 @@ def parse_critic_json(raw: str) -> dict:
         raise
 
 
+def load_swipe_summary() -> str:
+    if not SWIPE_FILE.exists():
+        return ""
+    data = json.loads(SWIPE_FILE.read_text(encoding="utf-8"))
+    rules = data.get("visual_and_wardrobe_rules") or {}
+    lines = [
+        "### بانک الگوهای وایرال واقعی (Swipe File — 10 ریلز برتر):",
+        f"- استایل زنان اصلی: {rules.get('female_modern_leads', '')}",
+        f"- تضاد بصری قاب اول: {rules.get('visual_contrast_rule', '')}",
+        "- الگوهای موفق برای الهام (تکرار مستقیم نکن، مکانیکش را ترکیب کن):",
+    ]
+    for p in data.get("patterns", []):
+        lines.append(f"  • [{p['archetype']}]: هوک=«{p['hook_0_3s']}» | پیچش=«{p['twist_mechanic']}»")
+    return "\n".join(lines)
+
+
 def run_writers_room(
     topic: str,
-    model: str,
+    writer_model: str,
+    critic_model: str,
     max_rounds: int = 2,
     slug: str | None = None,
 ) -> Path:
     engine_rules = ENGINE_DOC.read_text(encoding="utf-8") if ENGINE_DOC.exists() else ""
+    swipe_summary = load_swipe_summary()
     total_cost = 0.0
 
     # ── STAGE 1: Dual-Track Plot Twist Architect ─────────────────────────────
-    print("🎬 [1/4] Plot Twist & Dual-Track Architect...", flush=True)
+    print(f"🎬 [1/4] Plot Twist & Dual-Track Architect ({writer_model})...", flush=True)
     sys_arch = (
         "تو یک طراح ارشد ساختار میکرو-درام ۶۰ ثانیه‌ای ایرانی هستی. "
-        "قوانین زیر را مو‌به‌مو اجرا کن:\n\n" + engine_rules
+        "قوانین و بانک مثال‌های زیر را مو‌به‌مو اجرا کن:\n\n"
+        + engine_rules
+        + ("\n\n" + swipe_summary if swipe_summary else "")
     )
     usr_arch = (
         f"موضوع / ایدهٔ خام کاربر: «{topic}»\n\n"
@@ -126,7 +147,7 @@ def run_writers_room(
         "5. **ساختار ۶ سکانس** با ریتم تغییر ورق میانی (سکانس ۳–۴) و پیچش/قلاب طبیعی پایانی (سکانس ۵–۶).\n"
         "فقط به فارسی دقیق و بدون کلیشه‌های تکراری بنویس."
     )
-    arch_out, c1 = call_llm(model, sys_arch, usr_arch, temperature=0.55)
+    arch_out, c1 = call_llm(writer_model, sys_arch, usr_arch, temperature=0.55)
     total_cost += c1
 
     draft = ""
@@ -151,7 +172,7 @@ def run_writers_room(
             "- زیرمتن (واقعاً چه چیزی در ذهن شخصیت می‌گذرد)\n"
             "- دیالوگ اولیهٔ کوتاه (حداکثر ۲ جمله کوتاه در هر سکانس ۱۰ ثانیه‌ای)"
         )
-        sub_out, c2 = call_llm(model, sys_sub, usr_sub, temperature=0.8)
+        sub_out, c2 = call_llm(writer_model, sys_sub, usr_sub, temperature=0.8)
         total_cost += c2
 
         # ── STAGE 3: Colloquial Tehran Persian Polisher ──────────────────────
@@ -169,11 +190,11 @@ def run_writers_room(
             "- دیالوگ نهاییِ فارسی تهرانی (کوتاه، واقعی، قابل ادا در همان ۱۰ ثانیه)\n"
             "در انتها یک کپشن کوتاه Trial هم اضافه کن."
         )
-        draft, c3 = call_llm(model, sys_pol, usr_pol, temperature=0.75)
+        draft, c3 = call_llm(writer_model, sys_pol, usr_pol, temperature=0.75)
         total_cost += c3
 
         # ── STAGE 4: Adversarial Script Doctor (Critic with Veto) ────────────
-        print(f"⚖️ [4/4] Adversarial Script Doctor (Round {round_idx})...", flush=True)
+        print(f"⚖️ [4/4] Adversarial Script Doctor ({critic_model}, Round {round_idx})...", flush=True)
         sys_crit = (
             "تو یک منتقد بی‌رحم فیلمنامه هستی که حق وتو داری. تعارف نکن و نمرهٔ الکی نده. "
             "اگر دیالوگی بوی AI یا کلیشه می‌دهد یا پیچش منطقی نیست، نمرهٔ زیر ۸ بده و دقیق بگو کجا خراب است.\n"
@@ -186,7 +207,7 @@ def run_writers_room(
             f"سناریوی نوشته‌شده:\n{draft}\n\n"
             "این سناریو را سخت‌گیرانه داوری کن. شرط APPROVE: میانگین >= 8.5 و هیچ نمره‌ای < 8.0 نباشد."
         )
-        crit_raw, c4 = call_llm(model, sys_crit, usr_crit, temperature=0.3, json_mode=True)
+        crit_raw, c4 = call_llm(critic_model, sys_crit, usr_crit, temperature=0.3, json_mode=True)
         total_cost += c4
         critic_report = parse_critic_json(crit_raw)
 
@@ -218,7 +239,7 @@ def run_writers_room(
 
     md = (
         f"# سناریوی خروجی اتاق نویسندگان — {topic}\n\n"
-        f"- **مدل:** `{model}` | **تعداد دور بازنویسی:** `{round_idx}` | **هزینه:** `${total_cost:.4f}`\n"
+        f"- **مدل نویسنده:** `{writer_model}` | **مدل منتقد:** `{critic_model}` | **تعداد دور بازنویسی:** `{round_idx}` | **هزینه:** `${total_cost:.4f}`\n"
         f"- **نمرهٔ منتقد بی‌رحم:** میانگین **{critic_report.get('average')}/10** "
         f"(حس انسانی: `{critic_report.get('human_score')}` | پیچش: `{critic_report.get('twist_score')}` | "
         f"منطق: `{critic_report.get('logic_score')}` | کشش ریلز: `{critic_report.get('retention_score')}`)\n\n"
@@ -237,16 +258,45 @@ def run_writers_room(
     return out_path
 
 
+def run_interview() -> str:
+    print("\n📝 مصاحبهٔ سریع ۵ سؤالی اتاق نویسندگان Mohtava (Enter برای پیش‌فرض):\n")
+    q1 = input("1) ژانر و فضا (خانوادگی / خیانت / معمایی / کاری و طبقاتی): ").strip() or "خانوادگی و احساسی"
+    q2 = input("2) حس غالب روی مخاطب (بغض و همدلی / خشم و دل‌خنک‌شدن / شوک معمایی / تنش زیرپوستی): ").strip() or "خشم و دل‌خنک‌شدن"
+    q3 = input("3) نوع پیچش (تغییر ورق آرام / افشای راز قدیمی / قضاوت اشتباه مخاطب): ").strip() or "تغییر ورق آرام و کوبنده"
+    q4 = input("4) ربط به محصول/پیج (آزاد برای Trial / یا نام محصول): ").strip() or "کاملاً آزاد برای Trial"
+    q5 = input("5) قلاب پایان قسمت اول (کات وسط شوک بدون CTA / یا CTA مستقیم برای فالو و کامنت): ").strip() or "کات ناگهانی وسط شوک"
+    extra = input("   نکته یا ایدهٔ اضافه (اختیاری): ").strip()
+    brief = (
+        f"ژانر: {q1} | حس غالب: {q2} | نوع پیچش: {q3} | "
+        f"ربط به محصول: {q4} | قلاب پایان: {q5}"
+    )
+    if extra:
+        brief += f" | نکته اضافه: {extra}"
+    return brief
+
+
 def main() -> None:
     load_env()
     ap = argparse.ArgumentParser(description="Mohtava 4-Agent Writers' Room")
-    ap.add_argument("--topic", required=True, help="Short premise or theme in Persian")
+    ap.add_argument("--topic", help="Short premise or theme in Persian")
+    ap.add_argument("--interview", action="store_true", help="Ask the 5 key brief questions interactively")
     ap.add_argument("--slug", default="test-ep1", help="Output filename slug")
-    default_model = os.environ.get("WRITERS_ROOM_MODEL", "antigravity")
-    ap.add_argument("--model", default=default_model, help="Model or 9Router combo name")
+    default_writer = os.environ.get("WRITERS_ROOM_WRITER_MODEL") or os.environ.get("WRITERS_ROOM_MODEL", "ag/gemini-4-hydrogen-medium")
+    default_critic = os.environ.get("WRITERS_ROOM_CRITIC_MODEL", "ag/gemini-4-carbon-low")
+    ap.add_argument("--writer-model", default=default_writer, help="Writer model (Stages 1-3)")
+    ap.add_argument("--critic-model", default=default_critic, help="Critic model (Stage 4)")
     ap.add_argument("--max-rounds", type=int, default=2, help="Max Critic veto/rewrite rounds")
     args = ap.parse_args()
-    run_writers_room(topic=args.topic, model=args.model, max_rounds=args.max_rounds, slug=args.slug)
+    topic = run_interview() if args.interview else (args.topic or "")
+    if not topic:
+        ap.error("Either --topic or --interview is required.")
+    run_writers_room(
+        topic=topic,
+        writer_model=args.writer_model,
+        critic_model=args.critic_model,
+        max_rounds=args.max_rounds,
+        slug=args.slug,
+    )
 
 
 if __name__ == "__main__":
