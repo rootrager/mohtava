@@ -1,0 +1,161 @@
+{
+  "women": [
+    {
+      "id": "w01",
+      "file": "cast/women/w01_warm_mother_55.jpg",
+      "age": 55,
+      "suitability": "excellent",
+      "roles_fa": "مادر مهربان، خاله، شخصیت دلسوز",
+      "prompt_anchor": "55-year-old warm kind woman with shoulder-length light brown wavy bob hair, brown eyes, gentle smile"
+    },
+    {
+      "id": "w02",
+      "file": "cast/women/w02_mature_matriarch_60.jpg",
+      "age": 60,
+      "suitability": "excellent",
+      "roles_fa": "مادر قدرتمند عمارت، مادربزرگ، مدیر",
+      "prompt_anchor": "60-year-old distinguished woman with short silver-blonde bob hair, sharp green-hazel eyes, composed expression"
+    },
+    {
+      "id": "w03",
+      "file": "cast/women/w03_redhead_young_24.jpg",
+      "age": 24,
+      "suitability": "good_crop_face",
+      "roles_fa": "دختر جوان، نامزد، نقش احساسی",
+      "prompt_anchor": "24-year-old young woman with long wavy auburn-red hair, light freckles, warm green eyes"
+    },
+    {
+      "id": "w04",
+      "file": "cast/women/w04_brunette_young_22.jpg",
+      "age": 22,
+      "suitability": "excellent",
+      "roles_fa": "دختر جوان، مشتری، خواهر، نقش اصلی جوان",
+      "prompt_anchor": "22-year-old young woman with layered chestnut-brown wavy hair, subtle freckles, hazel-green eyes"
+    },
+    {
+      "id": "w05",
+      "file": "cast/women/w05_boat_bikini_23.jpg",
+      "age": 23,
+      "suitability": "not_recommended",
+      "notes_fa": "بیکینی و کلاه — احتمال فیلتر ایمنی AI و تغییر لباس در صحنه‌های درام"
+    },
+    {
+      "id": "w06",
+      "file": "cast/women/w06_night_darkhair_24.jpg",
+      "age": 24,
+      "suitability": "not_recommended",
+      "notes_fa": "لباس باز و نور کم — احتمال رد شدن توسط فیلتر ایمنی مدل‌های ویدیوساز"
+    },
+    {
+      "id": "w07",
+      "file": "cast/women/w07_ir_office_young_26.jpg",
+      "age": 26,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "دختر مدرن ایرانی، سارا، کارمند، مشتری موبایل",
+      "prompt_anchor": "26-year-old Iranian woman with long black hair under a green headscarf, expressive brown eyes, white tailored blazer"
+    },
+    {
+      "id": "w08",
+      "file": "cast/women/w08_ir_wealthy_32.jpg",
+      "age": 32,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "همسر ثروتمند، میترا، مشتری لاکچری عمارت",
+      "prompt_anchor": "32-year-old wealthy elegant Iranian woman with blonde-highlighted hair under a patterned gray shawl, cream textured jacket, smartwatch, composed confident look"
+    },
+    {
+      "id": "w09",
+      "file": "cast/women/w09_ir_traditional_mother_58.jpg",
+      "age": 58,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "مادر ایرانی مهربان، خاله، شخصیت سنتی و عاطفی",
+      "prompt_anchor": "58-year-old warm traditional Iranian mother wearing a soft beige hijab and modest embroidered taupe dress, gentle kind dark eyes"
+    }
+  ],
+  "men": [
+    {
+      "id": "m01",
+      "file": "cast/men/m01_silver_father_52.jpg",
+      "age": 52,
+      "suitability": "excellent",
+      "roles_fa": "پدر خانواده، وکیل، مدیر شرکت، ارباب عمارت",
+      "prompt_anchor": "52-year-old charismatic man with neatly trimmed silver-gray hair and full trimmed white-gray beard, warm confident expression"
+    },
+    {
+      "id": "m02",
+      "file": "cast/men/m02_curly_young_22.jpg",
+      "age": 22,
+      "suitability": "excellent",
+      "roles_fa": "پسر جوان، فروشنده موبایل، برادر کوچک‌تر",
+      "prompt_anchor": "22-year-old young man with short curly black hair, light hazel-green eyes, thin mustache, black t-shirt"
+    },
+    {
+      "id": "m03",
+      "file": "cast/men/m03_intense_young_23.jpg",
+      "age": 23,
+      "suitability": "excellent",
+      "roles_fa": "جوان مرموز، پسر پولدار، نقش اول عاشقانه/درام",
+      "prompt_anchor": "23-year-old handsome young man with textured dark brown hair, piercing green-hazel eyes, light goatee, black hoodie"
+    },
+    {
+      "id": "m04",
+      "file": "cast/men/m04_muscular_tattoos_26.jpg",
+      "age": 26,
+      "suitability": "good",
+      "roles_fa": "بادیگارد، برادر خشن، شخصیت اکشن",
+      "prompt_anchor": "26-year-old muscular man with curly dark hair, short goatee, full arm sleeve tattoos, white t-shirt"
+    },
+    {
+      "id": "m05",
+      "file": "cast/men/m05_cap_mirror_23.jpg",
+      "age": 23,
+      "suitability": "fair",
+      "notes_fa": "کلاه و گوشی جلوی چهره/سینه — برای رفرنس چهره m03 خیلی بهتر است"
+    },
+    {
+      "id": "m06",
+      "file": "cast/men/m06_villa_sunglasses_27.jpg",
+      "age": 27,
+      "suitability": "not_recommended",
+      "notes_fa": "عینک آفتابی و بدون پیراهن و سیگار — چشم‌ها پنهان است و برای قفل چهره مناسب نیست"
+    },
+    {
+      "id": "m07",
+      "file": "cast/men/m07_ir_young_car_27.jpg",
+      "age": 27,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "پسر جوان ایرانی، نامزد، فروشنده شیک موبایل",
+      "prompt_anchor": "27-year-old handsome Iranian young man with wavy dark hair, neat short beard, warm brown eyes, white textured t-shirt"
+    },
+    {
+      "id": "m08",
+      "file": "cast/men/m08_ir_businessman_34.jpg",
+      "age": 34,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "کامران، مدیر جوان، شوهر، شخصیت اصلی درام",
+      "prompt_anchor": "34-year-old Iranian man with short styled dark hair, neat full short beard, hazel-brown eyes, dark charcoal polo shirt"
+    },
+    {
+      "id": "m09",
+      "file": "cast/men/m09_ir_aristocrat_50.jpg",
+      "age": 50,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "آقای بهرامی (وکیل)، ارباب عمارت، پدر ثروتمند",
+      "prompt_anchor": "50-year-old charismatic aristocratic Iranian man with thick wavy silver-gray hair, trimmed salt-and-pepper beard, sharp intense eyes"
+    },
+    {
+      "id": "m10",
+      "file": "cast/men/m10_ir_working_class_54.jpg",
+      "age": 54,
+      "suitability": "excellent",
+      "style": "iranian",
+      "roles_fa": "پدر زحمتکش، مغازه‌دار، کارگر، نقش واقعی و بومی",
+      "prompt_anchor": "54-year-old authentic Iranian working-class man with short buzzed gray hair, gray mustache and stubble, tired honest brown eyes, plain black t-shirt"
+    }
+  ]
+}
