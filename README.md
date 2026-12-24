@@ -1,4 +1,36 @@
-# Mohtava — راهنمای استفاده سریع (بدون نیاز به Agent)
+# Mohtava
+
+**AI-powered pipeline for producing short-form Persian/Turkish-style dramatic series** — a full CLI-driven production line: series Bible (locked characters & open mysteries), writers' room (multi-agent story generation), AI video generation via OpenRouter, automatic reel editing with LUFS loudness and Persian follow-hook end cards.
+
+خط تولید کامل و خودکار برای ساخت **سریال‌های کوتاه AI** (درام ترکی-ایرانی) — از تنظیم پروندهٔ سریال و سناریونویسی گرفته تا تولید ویدیو با OpenRouter، تدوین خودکار و کارت پایانی فارسی «فالو کن».
+
+## What it does
+
+- **Series Bible** (`series_bible.py`) — create/lock series bibles: characters, reference images, open mysteries
+- **Writers' Room** (`writers_room.py`) — multi-model writer/critic workflow for episode scripts
+- **Video generation** (`scripts/video_gen/`) — OpenRouter-backed video models, cost estimation in USD/Toman, per-scene MP4 generation with reference-image continuity
+- **Reel editor** (`edit_reel.py`) — concat scenes, color grade, soft transitions, −14 LUFS loudness balance, Persian follow-hook end card
+- **Trial audit** (`trial_audit.py`) — viral-trial measurement & analysis
+
+## Quick start
+
+```bash
+bash scripts/setup_venv.sh          # one-time setup
+cp .env.example .env                 # add your OpenRouter key
+.venv/bin/python scripts/series_bible.py init my-series --title "نام سریال"
+```
+
+Then see the quick-start guide below for generation, estimation and editing.
+
+## Requirements
+
+- Python 3.11+ with `.venv`
+- `OPENROUTER_API_KEY` in `.env` (see `.env.example`)
+- ffmpeg for reel editing
+
+---
+
+# راهنمای استفاده سریع (بدون نیاز به Agent)
 
 این پروژه یک خط تولید کامل برای ساخت **سریال‌های کوتاه AI (سبک درام ترکی-ایرانی برای Trial اینستاگرام)** است. تمام ابزارها با خط فرمان ساده در همین پوشه اجرا می‌شوند.
 
